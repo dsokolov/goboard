@@ -241,6 +241,12 @@ describe('setMarkInLines', () => {
       expect(mark(['(A) D4'], 'D4', shape('triangle'))).toEqual(['triangle D4']);
       expect(mark(['B C3', 'W(B) D4, E5'], 'D4', shape('square'))).toEqual(['B C3', 'W(B) E5', 'W D4', 'square D4']);
     });
+
+    it('writes the shape below a number or letter that would replace it', () => {
+      // The stone has overridden the letter, but the letter still takes away a shape written above it
+      expect(mark(['cross A1', '(C) D4', 'W D4'], 'D4', shape('cross'))).toEqual(['cross A1', '(C) D4', 'W D4', 'cross D4']);
+      expect(mark(['triangle D4', 'B(1) D4', 'B D4'], 'D4', shape('triangle'))).toEqual(['B(1) D4', 'B D4', 'triangle D4']);
+    });
   });
 
   describe('letters and numbers', () => {

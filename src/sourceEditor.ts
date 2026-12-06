@@ -199,13 +199,20 @@ function addPoint(lines: Line[], x: number, y: number, wanted: Kind, emptiedAt: 
     let firstShape = -1;
     let lastInstruction = -1;
     let lastText = -1;
+    // A shape has to stand below a number or letter on the same point, which would replace it
+    let below = -1;
     result.forEach((line, index) => {
         if (line.raw.trim() !== '') lastText = index;
-        if (!line.instruction) return;
+        const instruction = line.instruction;
+        if (!instruction) return;
         lastInstruction = index;
-        if (line.instruction.kind === 'move') lastMove = index;
-        if (line.instruction.kind === 'shape' && firstShape < 0) firstShape = index;
-        if (prefix(line.instruction) === prefix(wanted)) same = index;
+        if (instruction.kind === 'move') lastMove = index;
+        if (instruction.kind === 'shape' && firstShape < 0) firstShape = index;
+        if (prefix(instruction) === prefix(wanted)) same = index;
+        if (wanted.kind === 'shape' && instruction.kind === 'move' && instruction.mark !== null && coversPoint(instruction, x, y)) {
+            same = -1;
+            below = index;
+        }
     });
 
     if (same >= 0) {
@@ -216,7 +223,7 @@ function addPoint(lines: Line[], x: number, y: number, wanted: Kind, emptiedAt: 
 
     const indent = lastInstruction >= 0 ? (result[lastInstruction].instruction as InstructionLine).indent : '';
     let position: number;
-    if (emptiedAt >= 0) {
+    if (emptiedAt > below) {
         position = emptiedAt;
     } else if (wanted.kind === 'shape') {
         position = (lastInstruction >= 0 ? lastInstruction : lastText) + 1;
@@ -255,14 +262,18 @@ function write(lines: Line[], x: number, y: number, state: PointState): Line[] {
         }
     }
 
-    if (current.shape !== wantedShape) {
-        const removed = removePoint(result, 'shape', x, y);
-        result = removed.lines;
-        if (wantedShape !== null) {
-            result = addPoint(result, x, y, { kind: 'shape', shape: wantedShape }, removed.emptiedAt);
-        }
+    if (wantedShape === null) {
+        // Also a shape that a number or letter hides, or it would show up once that mark is gone
+        if (current.shape !== null) result = removePoint(result, 'shape', x, y).lines;
+        return result;
     }
-
+    // Checked on the result so far: the shape may stand in the text and still not be shown,
+    // because a number or letter written below it has replaced it
+    const shown = read(result, x, y).visible;
+    if (shown.kind !== 'shape' || shown.shape !== wantedShape) {
+        const removed = removePoint(result, 'shape', x, y);
+        result = addPoint(removed.lines, x, y, { kind: 'shape', shape: wantedShape }, removed.emptiedAt);
+    }
     return result;
 }
 
