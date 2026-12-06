@@ -10,6 +10,8 @@
 
 
 
+
+
 /* CSS классы для элементов доски */
 .go-board-background {
 	fill: #f8f8f8;
@@ -79,6 +81,22 @@
 	stroke: #f8f8f8;
 	stroke-width: 2;
 	paint-order: stroke fill;
+}
+
+/* Метки-фигуры: цвет контрастный к камню, на пустой клетке фигура закрывает линии доски */
+.go-board-shape {
+	fill: none;
+	stroke: #333333;
+}
+
+.go-board-shape-white {
+	stroke: #f8f8f8;
+}
+
+
+
+.go-board-shape-empty {
+	fill: #f8f8f8;
 }
 
 

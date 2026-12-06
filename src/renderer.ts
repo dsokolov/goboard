@@ -1,8 +1,17 @@
-import { Board, PointContent, RenderParams, COORDINATE_SIDES } from "./models";
+import { Board, MarkShape, PointContent, RenderParams, COORDINATE_SIDES } from "./models";
 import { indexToLetter } from "./utils";
+import { BoardLayout, computeBoardLayout } from "./layout";
 
 type TextAnchor = 'start' | 'middle' | 'end';
 type DominantBaseline = 'auto' | 'text-bottom' | 'alphabetic' | 'ideographic' | 'middle' | 'central' | 'mathematical' | 'hanging' | 'text-top' | 'bottom' | 'center' | 'top';
+
+// Outlines of the shape marks: SVG element and attributes, drawn around (0, 0) at a size of about 1
+const SHAPE_OUTLINES: Record<MarkShape, [string, Record<string, string>]> = {
+    circle: ['circle', { r: '1' }],
+    square: ['rect', { x: '-0.9', y: '-0.9', width: '1.8', height: '1.8' }],
+    triangle: ['polygon', { points: '0,-1.3 1.126,0.65 -1.126,0.65' }],
+    cross: ['path', { d: 'M-0.85 -0.85L0.85 0.85M-0.85 0.85L0.85 -0.85' }],
+};
 
 export class Renderer {
 
@@ -27,51 +36,32 @@ export class Renderer {
     }
 
 
-    render(source: Board, params: RenderParams): SVGElement {
+    render(source: Board, params: RenderParams): SVGSVGElement {
+        return this.renderWithLayout(source, params).svg;
+    }
+
+    /**
+     * Renders the board and also returns its geometry,
+     * which is needed to map clicks on the SVG back to board points.
+     */
+    renderWithLayout(source: Board, params: RenderParams): { svg: SVGSVGElement; layout: BoardLayout } {
         const svg = activeDocument.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        
+
         // Получаем размер шрифта из CSS для адаптивного размера доски
         const fontSize = this.getFontSizeFromCSS();
-        const boardSize = source.points.length;
-        const boardWidth = source.points[0]?.length ?? boardSize;
+        const layout = computeBoardLayout(source, params, fontSize);
+        const {
+            padding, stepX, stepY, totalWidth, totalHeight,
+            boundLeft, boundRight, boundTop, boundBottom,
+            visibleCols, visibleRows, fullRight, fullBottom,
+        } = layout;
         const fullLeft = 0;
         const fullTop = 0;
-        const fullRight = boardWidth - 1;
-        const fullBottom = boardSize - 1;
-        const boundLeft = Math.max(fullLeft, Math.min(source.boundLeft, fullRight));
-        const boundRight = Math.min(fullRight, Math.max(source.boundRight, fullLeft));
-        const boundTop = Math.max(fullTop, Math.min(source.boundTop, fullBottom));
-        const boundBottom = Math.min(fullBottom, Math.max(source.boundBottom, fullTop));
-        
-        // Увеличенные отступы для координат, чтобы камни не закрывали подписи
-        // Padding зависит от того, какие стороны выбраны для координат
+
         const hasLeft = source.coordinateSides.has(COORDINATE_SIDES.LEFT);
         const hasRight = source.coordinateSides.has(COORDINATE_SIDES.RIGHT);
         const hasTop = source.coordinateSides.has(COORDINATE_SIDES.TOP);
         const hasBottom = source.coordinateSides.has(COORDINATE_SIDES.BOTTOM);
-        const hasAnyCoordinates = hasLeft || hasRight || hasTop || hasBottom;
-        const padding = hasAnyCoordinates ? fontSize * 2.5 : 20;
-        
-        // Рассчитываем размер ячейки на основе полного размера доски
-        // Сначала находим размер для полной доски
-        const minCellSize = fontSize * 2.5;
-        const fullCalculatedSize = Math.max(minCellSize * Math.max(boardWidth - 1, boardSize - 1), 200);
-        const fullTotalWidth = Math.max(params.width, fullCalculatedSize);
-        const fullTotalHeight = Math.max(params.height, fullCalculatedSize);
-        const fullInnerWidth = fullTotalWidth - 2 * padding;
-        const fullInnerHeight = fullTotalHeight - 2 * padding;
-        
-        // Шаг ячеек на основе полного размера доски (размер ячейки остается постоянным)
-        const stepX = boardWidth > 1 ? fullInnerWidth / (boardWidth - 1) : 0;
-        const stepY = boardSize > 1 ? fullInnerHeight / (boardSize - 1) : 0;
-        
-        // Теперь рассчитываем размер SVG для видимой области
-        const visibleCols = boundRight - boundLeft + 1;
-        const visibleRows = boundBottom - boundTop + 1;
-        const visibleInnerWidth = visibleCols > 1 ? stepX * (visibleCols - 1) : 0;
-        const visibleInnerHeight = visibleRows > 1 ? stepY * (visibleRows - 1) : 0;
-        const totalWidth = visibleInnerWidth + 2 * padding;
-        const totalHeight = visibleInnerHeight + 2 * padding;
         
         svg.setAttribute('width', totalWidth.toString());
         svg.setAttribute('height', totalHeight.toString());
@@ -150,6 +140,10 @@ export class Renderer {
                         padding, padding, stepX, stepY, relX, invertedYLocal, markText, fontSize, point.content
                     );
                     svg.appendChild(text);
+                } else if (point.shape) {
+                    const cx = padding + (x - boundLeft) * stepX;
+                    const cy = padding + ((localRows - 1) - (y - boundTop)) * stepY;
+                    svg.appendChild(this.renderShape(cx, cy, Math.min(stepX, stepY), point.shape, point.content));
                 }
             }
         }
@@ -168,7 +162,7 @@ export class Renderer {
             this.renderBottomLetters(svg, padding, stepY, stepX, localCols, totalHeight, padding, boundLeft);
         }
 
-        return svg;
+        return { svg, layout };
     }
 
     private renderStone(
@@ -256,6 +250,29 @@ export class Renderer {
         
         text.textContent = markText;
         return text;
+    }
+
+    /**
+     * Draws a shape mark centred on a point: the outline from SHAPE_OUTLINES, moved to the point
+     * and scaled. `cellSize` is the distance between two neighbouring lines.
+     */
+    private renderShape(cx: number, cy: number, cellSize: number, shape: MarkShape, pointContent: PointContent): SVGElement {
+        const [tag, attributes] = SHAPE_OUTLINES[shape];
+        const element = activeDocument.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const name of Object.keys(attributes)) {
+            element.setAttribute(name, attributes[name]);
+        }
+        // A stone has a radius of 0.46 of the cell
+        const scale = cellSize * 0.22;
+        element.setAttribute('transform', `translate(${cx} ${cy}) scale(${scale})`);
+        element.setAttribute('stroke-width', (Math.max(cellSize * 0.06, 1.5) / scale).toString());
+        element.setAttribute('stroke-linejoin', 'round');
+        element.setAttribute('stroke-linecap', 'round');
+
+        // Контрастный цвет, как у текстовых меток: на черном камне - белый, на белом - черный
+        const contrast = pointContent === PointContent.Black ? 'white' : pointContent === PointContent.White ? 'black' : 'empty';
+        element.classList.add('go-board-shape', `go-board-shape-${shape}`, `go-board-shape-${contrast}`);
+        return element;
     }
 
     private renderHorizontalLines(xStart: number, xEnd: number, yPos: number) {

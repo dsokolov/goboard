@@ -1,4 +1,4 @@
-import { ParseError, ParseResult, Instruction, Position, StoneColor, StoneNone, Stone, Color, SinglePosition, IntervalPosition, Viewport, MarkNone, MarkNumber, MarkLetter, normalizeCoordinateSides, parseHoshiValue } from "./models";
+import { ParseError, ParseResult, Instruction, Position, StoneColor, StoneNone, Stone, Color, SinglePosition, IntervalPosition, Viewport, MarkNone, MarkNumber, MarkLetter, MarkShape, MARK_SHAPES, ShapeInstruction, normalizeCoordinateSides, parseHoshiValue } from "./models";
 import { parseCoordinate } from "./utils";
 import { GoBoardPluginSettings, DEFAULT_SETTINGS } from "./settings";
 
@@ -9,6 +9,7 @@ export class Parser {
         new CoordinatesParser(),
         new ViewportParser(),
         new MoveParser(),
+        new ShapeParser(),
         new HoshiParser(),
     ];
 
@@ -276,7 +277,7 @@ export class MoveParser implements LineParser {
         }
     }
     
-    private parsePositions(coordinatesStr: string, lineNumber: number, currentErrors: ParseError[]): { positions: Position[], errors: ParseError[] } {
+    parsePositions(coordinatesStr: string, lineNumber: number, currentErrors: ParseError[]): { positions: Position[], errors: ParseError[] } {
         const positions: Position[] = [];
         let errors: ParseError[] = [...currentErrors];
         
@@ -333,6 +334,43 @@ export class MoveParser implements LineParser {
                 };
             }
         }
+    }
+}
+
+/**
+ * Shape marks: `triangle D4`, `square C3, E5`, `circle A1-A3`, `cross G4`
+ */
+export class ShapeParser implements LineParser {
+    private static readonly PATTERN = new RegExp(`^(${MARK_SHAPES.join('|')})\\s+(.+)$`, 'i');
+
+    private readonly positionParser = new MoveParser();
+
+    isApplicable(line: string): boolean {
+        return ShapeParser.PATTERN.test(line.trim());
+    }
+    parse(line: string, lineNumber: number, currentResult: ParseResult): ParseResult {
+        const trimmedLine = line.trim();
+        const shapeMatch = trimmedLine.match(ShapeParser.PATTERN);
+        if (!shapeMatch) {
+            const errors = [...currentResult.errors, new ParseError(lineNumber, `Invalid mark format: ${trimmedLine}`)];
+            return new ParseResult(currentResult.instructions, currentResult.boardSize, currentResult.coordinateSides, errors, currentResult.viewport, currentResult.showHoshi, currentResult.customHoshiPoints);
+        }
+
+        const shape = shapeMatch[1].toLowerCase() as MarkShape;
+        const parseResult = this.positionParser.parsePositions(shapeMatch[2], lineNumber, currentResult.errors);
+        const instructions = parseResult.positions.length > 0
+            ? [...currentResult.instructions, new ShapeInstruction(shape, parseResult.positions)]
+            : currentResult.instructions;
+
+        return new ParseResult(
+            instructions,
+            currentResult.boardSize,
+            currentResult.coordinateSides,
+            parseResult.errors,
+            currentResult.viewport,
+            currentResult.showHoshi,
+            currentResult.customHoshiPoints
+        );
     }
 }
 

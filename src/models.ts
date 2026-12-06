@@ -107,6 +107,23 @@ export class Instruction {
     ) {}
 }
 
+export const MARK_SHAPES = ['triangle', 'square', 'circle', 'cross'] as const;
+
+export type MarkShape = typeof MARK_SHAPES[number];
+
+/**
+ * Puts a shape mark on points without touching the stones there:
+ * `triangle D4, E5`
+ */
+export class ShapeInstruction {
+    constructor(
+        public readonly shape: MarkShape,
+        public readonly positions: Position[]
+    ) {}
+}
+
+export type BoardInstruction = Instruction | ShapeInstruction;
+
 export class Viewport {
     constructor(
         public readonly start: SinglePosition,
@@ -176,7 +193,7 @@ export function parseHoshiValue(
 
 export class ParseResult {
     constructor(
-        public readonly instructions: Instruction[],
+        public readonly instructions: BoardInstruction[],
         public readonly boardSize: BoardSize,
         public readonly coordinateSides: Set<string>,
         public readonly errors: ParseError[],
@@ -236,6 +253,8 @@ export class Point {
         public readonly content: PointContent,
         public readonly mark: string | null,
         public readonly hasHoshi: boolean,
+        /** Shape mark; a point shows either a text mark or a shape, never both */
+        public readonly shape: MarkShape | null = null,
     ) {}
 }
 

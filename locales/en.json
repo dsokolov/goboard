@@ -8,6 +8,10 @@
       "name": "Display hoshi",
       "desc": "Show hoshi points on the board by default."
     },
+    "clickToEdit": {
+      "name": "Edit by clicking",
+      "desc": "While editing a note, click a point on the board to cycle it through black stone, white stone and empty. Hold Shift to cycle in reverse order. Right-click a point to mark it with a shape, a letter or a number."
+    },
     "coordinateEdges": {
       "top": {
         "name": "Top edge",
@@ -27,9 +31,19 @@
       }
     }
   },
+  "marks": {
+    "triangle": "Triangle",
+    "square": "Square",
+    "circle": "Circle",
+    "cross": "Cross",
+    "letter": "Letter {{letter}}",
+    "number": "Number {{number}}",
+    "remove": "Remove mark"
+  },
   "errors": {
     "parseError": "Line {{line}}: {{message}}",
-    "renderingError": "Rendering error: {{message}}"
+    "renderingError": "Rendering error: {{message}}",
+    "sourceNotFound": "Could not find the diagram source in the note."
   },
   "examples": {
     "linkText": "Plugin usage examples",

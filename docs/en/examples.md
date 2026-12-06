@@ -101,6 +101,28 @@ B D4
 ![Letter marks](/docs/images/mark-letter-light.png#gh-light-mode-only)
 ![Letter marks](/docs/images/mark-letter-dark.png#gh-dark-mode-only)
 
+## Shape marks
+
+You can also mark goban points (both with stones and without) with shapes: `<triangle|square|circle|cross> <coordinate>` — a triangle, a square, a circle and a cross. Coordinates are written the same way as when placing stones: separated by commas, by hyphens, or a combination of these methods. The stone on a marked point stays unchanged. For example:
+
+<!-- goboard: mark-shapes -->
+<pre>
+```goboard
+size 9x9
+B D4
+W E4
+triangle D4
+square E4
+circle D6
+cross F6
+```
+</pre>
+
+![Shape marks](/docs/images/mark-shapes-light.png#gh-light-mode-only)
+![Shape marks](/docs/images/mark-shapes-dark.png#gh-dark-mode-only)
+
+Only one mark is displayed on a point: if a point has both a shape and a letter or number, the mark that is written lower is displayed.
+
 ## Displaying coordinates
 
 To control coordinate display, use the `coordinates <on, off, top, left, bottom, right>` parameter. For example:
@@ -210,3 +232,16 @@ W E3
 
 ![Auto viewport](/docs/images/viewport-auto-light.png#gh-light-mode-only)
 ![Auto viewport](/docs/images/viewport-auto-dark.png#gh-dark-mode-only)
+
+## Editing by clicking
+
+You can change a diagram without editing the code by hand. While a note is being edited, clicking a goban point cycles it: black stone → white stone → empty. Clicking with `Shift` held cycles in reverse order, so the white stone is placed first.
+
+Right-clicking a point opens the marks menu:
+
+- triangle, square, circle or cross
+- the next free letter
+- the next number (only for a point with a stone)
+- remove the mark
+
+All changes are written to the `goboard` code block, and they can be undone like a regular text edit. In reading mode the diagram is not editable. Editing by clicking can be turned off in the plugin settings.
