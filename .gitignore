@@ -1,3 +1,4 @@
 node_modules/
 plugin-dist/main.js
-dev-vault/.obsidian/
+goboard-dev-vault/.obsidian
+local.properties

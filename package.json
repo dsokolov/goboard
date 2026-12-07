@@ -3,6 +3,10 @@
 	"version": "1.1.0",
 	"description": "Render Go game diagrams from Markdown code blocks.",
 	"main": "build/main.js",
+	"obsidianPlugin": {
+		"devVaultId": "goboard",
+		"artifactDir": "plugin-dist"
+	},
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production && node -e \"require('fs').copyFileSync('plugin-dist/manifest.json', 'manifest.json')\"",
@@ -14,6 +18,10 @@
 		"update-docs": "npx jest --config jest.docs.config.js",
 		"lint": "eslint src/**/*.ts --max-warnings 0",
 		"lint:fix": "eslint src/**/*.ts --fix --max-warnings 0",
+		"deploy": "node scripts/deploy.mjs",
+		"deploy:dev": "node scripts/deploy.mjs dev",
+		"deploy:release": "node scripts/deploy.mjs release",
+		"ci": "npm run build && npm run test && npm run lint && npm run deploy:dev",
 		"android:test-sync": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/android-test-sync.ps1"
 	},
 	"keywords": [],

@@ -1,0 +1,7 @@
+# Copy to local.properties (gitignored) and set paths for your machine.
+
+# Absolute path to the plugin folder in your release vault
+release.output=C:/Vaults/MyVault/.obsidian/plugins/goboard
+
+# Optional: override dev vault root (default: <repo>/goboard-dev-vault)
+# dev.vault=C:/Projects/goboard-dev-vault

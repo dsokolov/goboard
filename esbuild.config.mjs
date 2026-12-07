@@ -2,7 +2,6 @@ import esbuild from "esbuild";
 import process from "process";
 import builtins from "builtin-modules";
 import fs from "fs";
-import path from "path";
 
 const banner =
 `/*
@@ -34,40 +33,6 @@ async function updateManifest() {
 		if (verbose) console.log(`Updated manifest.json: version=${manifest.version}, description="${manifest.description}", author="${manifest.author}"`);
 	} catch (error) {
 		console.error('Error updating manifest.json:', error);
-		process.exit(1);
-	}
-}
-
-// Функция для копирования файлов из plugin-dist в dev-vault/.obsidian/plugins/goboard
-async function copyPluginFiles() {
-	const sourceDir = 'plugin-dist';
-	const targetDir = 'dev-vault/.obsidian/plugins/goboard';
-	
-	try {
-		// Создаем целевую директорию если её нет
-		if (!fs.existsSync(targetDir)) {
-			fs.mkdirSync(targetDir, { recursive: true });
-			if (verbose) console.log(`Created directory: ${targetDir}`);
-		}
-		
-		// Читаем содержимое source директории
-		const files = fs.readdirSync(sourceDir);
-		
-		// Копируем каждый файл
-		for (const file of files) {
-			const sourcePath = path.join(sourceDir, file);
-			const targetPath = path.join(targetDir, file);
-			
-			// Проверяем, что это файл (не директория)
-			if (fs.statSync(sourcePath).isFile()) {
-				fs.copyFileSync(sourcePath, targetPath);
-				if (verbose) console.log(`Copied: ${file} -> ${targetPath}`);
-			}
-		}
-		
-		if (verbose) console.log('Plugin files copied successfully!');
-	} catch (error) {
-		console.error('Error copying plugin files:', error);
 		process.exit(1);
 	}
 }
@@ -104,7 +69,6 @@ const context = await esbuild.context({
 if (prod) {
 	await context.rebuild();
 	await updateManifest();
-	await copyPluginFiles();
 	process.exit(0);
 } else {
 	await context.watch();

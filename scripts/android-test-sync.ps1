@@ -241,7 +241,7 @@ Install-ObsidianIfNeeded -PackageName $ObsidianPackage -ApkUrl $ObsidianApkUrl
 Invoke-PluginBuild
 
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
-$localVaultPath = [IO.Path]::GetFullPath((Join-Path $projectRoot "dev-vault"))
+$localVaultPath = [IO.Path]::GetFullPath((Join-Path $projectRoot "goboard-dev-vault"))
 Write-Step "Using local vault path: $localVaultPath"
 $pluginId = Get-PluginId
 Write-Step "Detected plugin id: $pluginId"
