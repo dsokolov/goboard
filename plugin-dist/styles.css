@@ -33,6 +33,13 @@
 	color: inherit;
 }
 
+.go-board-container svg.go-board-editable:is(.markdown-source-view *) {
+	/* Доску можно редактировать кликом по пунктам, но только в режиме редактирования заметки */
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
 /* Обеспечиваем наследование CSS переменных для SVG */
 .go-board-svg {
 	/* Наследуем CSS переменные от родительского элемента */
@@ -124,6 +131,24 @@
 	stroke: var(--background-primary);
 	stroke-width: 2;
 	paint-order: stroke fill;
+}
+
+/* Метки-фигуры: цвет контрастный к камню, на пустой клетке фигура закрывает линии доски */
+.go-board-shape {
+	fill: none;
+	stroke: var(--text-normal);
+}
+
+.theme-light .go-board-shape-white {
+	stroke: var(--background-primary);
+}
+
+.theme-dark .go-board-shape-black {
+	stroke: var(--background-primary);
+}
+
+.go-board-shape-empty {
+	fill: var(--background-primary);
 }
 
 /* Стили для блоков ошибок */

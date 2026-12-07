@@ -8,6 +8,10 @@
       "name": "显示星位",
       "desc": "默认在棋盘上显示星位点。"
     },
+    "clickToEdit": {
+      "name": "点击编辑",
+      "desc": "编辑笔记时，点击棋盘上的交叉点，依次切换为黑子、白子、空。按住 Shift 则按相反顺序切换。右键点击交叉点可添加标记：图形、字母或数字。"
+    },
     "coordinateEdges": {
       "top": {
         "name": "上边缘",
@@ -27,9 +31,19 @@
       }
     }
   },
+  "marks": {
+    "triangle": "三角形",
+    "square": "方形",
+    "circle": "圆形",
+    "cross": "叉号",
+    "letter": "字母 {{letter}}",
+    "number": "数字 {{number}}",
+    "remove": "移除标记"
+  },
   "errors": {
     "parseError": "第 {{line}} 行：{{message}}",
-    "renderingError": "渲染错误：{{message}}"
+    "renderingError": "渲染错误：{{message}}",
+    "sourceNotFound": "无法在笔记中找到该棋盘图的源代码。"
   },
   "examples": {
     "linkText": "插件使用示例",

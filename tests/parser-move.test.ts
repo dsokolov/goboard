@@ -138,8 +138,8 @@ describe('MoveParser', () => {
       const initialResult2 = ParseResult.create();
       const result2 = parser.parse('w A1', 1, initialResult2);
 
-      expect(result1.instructions[0].stone).toEqual(new StoneColor(Color.Black));
-      expect(result2.instructions[0].stone).toEqual(new StoneColor(Color.White));
+      expect((result1.instructions[0] as Instruction).stone).toEqual(new StoneColor(Color.Black));
+      expect((result2.instructions[0] as Instruction).stone).toEqual(new StoneColor(Color.White));
       expect(result1.errors.length).toBe(0);
       expect(result2.errors.length).toBe(0);
     });
@@ -243,10 +243,10 @@ describe('MoveParser', () => {
       const initialResult2 = ParseResult.create();
       const result2 = parser.parse('w(2) A1', 1, initialResult2);
 
-      expect(result1.instructions[0].stone).toEqual(new StoneColor(Color.Black));
-      expect(result2.instructions[0].stone).toEqual(new StoneColor(Color.White));
-      expect(result1.instructions[0].mark).toEqual(new MarkNumber(1));
-      expect(result2.instructions[0].mark).toEqual(new MarkNumber(2));
+      expect((result1.instructions[0] as Instruction).stone).toEqual(new StoneColor(Color.Black));
+      expect((result2.instructions[0] as Instruction).stone).toEqual(new StoneColor(Color.White));
+      expect((result1.instructions[0] as Instruction).mark).toEqual(new MarkNumber(1));
+      expect((result2.instructions[0] as Instruction).mark).toEqual(new MarkNumber(2));
       expect(result1.errors.length).toBe(0);
       expect(result2.errors.length).toBe(0);
     });
@@ -404,8 +404,8 @@ describe('MoveParser', () => {
       const initialResult2 = ParseResult.create();
       const result2 = parser.parse('B(z) A1', 1, initialResult2);
 
-      expect(result1.instructions[0].mark).toEqual(new MarkLetter('A'));
-      expect(result2.instructions[0].mark).toEqual(new MarkLetter('Z'));
+      expect((result1.instructions[0] as Instruction).mark).toEqual(new MarkLetter('A'));
+      expect((result2.instructions[0] as Instruction).mark).toEqual(new MarkLetter('Z'));
       expect(result1.errors.length).toBe(0);
       expect(result2.errors.length).toBe(0);
     });
@@ -495,7 +495,7 @@ describe('MoveParser', () => {
         
         expect(result.errors.length).toBe(0);
         expect(result.instructions.length).toBe(1);
-        expect(result.instructions[0].mark).toEqual(new MarkLetter(letter.toUpperCase()));
+        expect((result.instructions[0] as Instruction).mark).toEqual(new MarkLetter(letter.toUpperCase()));
       }
     });
   });

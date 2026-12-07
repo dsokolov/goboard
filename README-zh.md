@@ -56,6 +56,8 @@ W C3
 ![9x9 棋盘上的前两步](/docs/images/moves-first-two-light.png#gh-light-mode-only)
 ![9x9 棋盘上的前两步](/docs/images/moves-first-two-dark.png#gh-dark-mode-only)
 
+在笔记的编辑模式下，也可以通过点击棋盘图来放置棋子和标记。
+
 更多使用示例，请参阅 [examples.md](https://github.com/dsokolov/goboard/blob/main/docs/zh/examples.md)。
 
 ## 构建项目

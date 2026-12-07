@@ -1,0 +1,7 @@
+size 9x9
+B C3, D3, E3, F3
+W C5, D5, E5, F5
+triangle C3, C5, C7
+square D3, D5, D7
+circle E3, E5, E7
+cross F3, F5, F7

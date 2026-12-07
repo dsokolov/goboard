@@ -100,6 +100,28 @@ B D4
 ![字母标记](/docs/images/mark-letter-light.png#gh-light-mode-only)
 ![字母标记](/docs/images/mark-letter-dark.png#gh-dark-mode-only)
 
+## 图形标记
+
+您还可以用图形标记棋盘上的点（有棋子或没有棋子）：`<triangle|square|circle|cross> <坐标>` — 三角形、方形、圆形和叉号。坐标的写法与放置棋子时相同：用逗号分隔、用连字符分隔，或这些方法的组合。被标记点上的棋子保持不变。例如：
+
+<!-- goboard: mark-shapes -->
+<pre>
+```goboard
+size 9x9
+B D4
+W E4
+triangle D4
+square E4
+circle D6
+cross F6
+```
+</pre>
+
+![图形标记](/docs/images/mark-shapes-light.png#gh-light-mode-only)
+![图形标记](/docs/images/mark-shapes-dark.png#gh-dark-mode-only)
+
+一个点上只显示一个标记：如果一个点上既有图形又有字母或数字，则显示写在下方的那个标记。
+
 ## 显示坐标
 
 要控制坐标显示，请使用 `coordinates <on, off, top, left, bottom, right>` 参数。例如：
@@ -209,3 +231,16 @@ W E3
 
 ![自动视口](/docs/images/viewport-auto-light.png#gh-light-mode-only)
 ![自动视口](/docs/images/viewport-auto-dark.png#gh-dark-mode-only)
+
+## 点击编辑
+
+无需手动编辑代码即可修改棋盘图。在笔记的编辑模式下，点击棋盘上的点会循环切换：黑子 → 白子 → 空。按住 `Shift` 点击则按相反顺序切换，即先放置白子。
+
+右键点击某个点会打开标记菜单：
+
+- 三角形、方形、圆形或叉号
+- 下一个可用的字母
+- 下一个数字（仅适用于有棋子的点）
+- 移除标记
+
+所有更改都会写入 `goboard` 代码块，并且可以像普通文本编辑一样撤销。在阅读模式下，棋盘图不可编辑。可以在插件设置中关闭点击编辑。

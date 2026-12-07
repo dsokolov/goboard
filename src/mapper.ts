@@ -1,4 +1,4 @@
-import { BoardSize, ParseResult, Instruction, StoneColor, Stone, StoneNone, Color, SinglePosition, IntervalPosition, Board, Point, PointContent, Viewport, makeHoshiPointKey } from "./models";
+import { BoardSize, ParseResult, Instruction, StoneColor, Stone, StoneNone, Color, SinglePosition, IntervalPosition, Board, Point, PointContent, Viewport, ShapeInstruction, makeHoshiPointKey } from "./models";
 
 export class Mapper {
     map(source: ParseResult): Board {
@@ -23,7 +23,11 @@ export class Mapper {
         
         // Применяем инструкции
         for (const instruction of instructions) {
-            this.applyInstruction(points, instruction);
+            if (instruction instanceof ShapeInstruction) {
+                this.applyShape(points, instruction);
+            } else {
+                this.applyInstruction(points, instruction);
+            }
         }
         
         // Рассчитываем границы отображения (bounds)
@@ -121,7 +125,29 @@ export class Mapper {
         if (y >= 0 && y < points.length && x >= 0 && x < points[y].length) {
             const existing = points[y][x];
             const hoshi = existing ? existing.hasHoshi : false;
-            points[y][x] = new Point(content, mark, hoshi);
+            // A stone without a mark of its own keeps the shape that is on the point;
+            // a number or a letter takes its place
+            const shape = existing && mark === null ? existing.shape : null;
+            points[y][x] = new Point(content, mark, hoshi, shape);
+        }
+    }
+
+    /**
+     * Puts a shape on the points. The stones stay as they are,
+     * a number or a letter on the point gives way to the shape.
+     */
+    private applyShape(points: Point[][], instruction: ShapeInstruction): void {
+        for (const position of instruction.positions) {
+            const start = position instanceof IntervalPosition ? position.start : position;
+            const end = position instanceof IntervalPosition ? position.end : position;
+            for (let y = Math.min(start.y, end.y); y <= Math.max(start.y, end.y); y++) {
+                for (let x = Math.min(start.x, end.x); x <= Math.max(start.x, end.x); x++) {
+                    if (y >= 0 && y < points.length && x >= 0 && x < points[y].length) {
+                        const existing = points[y][x];
+                        points[y][x] = new Point(existing.content, null, existing.hasHoshi, instruction.shape);
+                    }
+                }
+            }
         }
     }
     

@@ -56,6 +56,8 @@ W C3
 ![First two moves on 9x9 goban (light theme)](/docs/images/moves-first-two-light.png#gh-light-mode-only)
 ![First two moves on 9x9 goban (dark theme)](/docs/images/moves-first-two-dark.png#gh-dark-mode-only)
 
+While a note is being edited, stones and marks can also be placed by clicking the diagram.
+
 For more usage examples, see [examples.md](https://github.com/dsokolov/goboard/blob/main/docs/en/examples.md).
 
 ## Building the project

@@ -19,6 +19,8 @@ export const BOARD_SIZES: Record<'9x9' | '13x13' | '19x19', BoardSizeOption> = {
 export interface GoBoardPluginSettings {
     defaultBoardSize: '9x9' | '13x13' | '19x19';
     showHoshi: boolean;
+    // Editing the diagram by clicking on the rendered board
+    clickToEdit: boolean;
     // Для обратной совместимости сохраняем оба поля
     showCoordinates?: boolean; // Старое поле, будет конвертировано в coordinateSides
     coordinateSides?: string[]; // Новое поле - массив сторон для сериализации в JSON
@@ -27,6 +29,7 @@ export interface GoBoardPluginSettings {
 export const DEFAULT_SETTINGS: GoBoardPluginSettings = {
     defaultBoardSize: '19x19',
     showHoshi: true,
+    clickToEdit: true,
     coordinateSides: ['top', 'bottom', 'left', 'right'], // Используем строковые литералы, чтобы избежать циклической зависимости
 };
 
@@ -121,6 +124,18 @@ export class GoBoardSettingTab extends PluginSettingTab {
                         this.plugin.settings.showHoshi = value;
                         await this.plugin.saveSettings();
                         this.displayExampleBoard(this.containerEl);
+                    });
+            });
+
+        new Setting(containerEl)
+            .setName(t('settings.clickToEdit.name'))
+            .setDesc(t('settings.clickToEdit.desc'))
+            .addToggle(toggle => {
+                toggle
+                    .setValue(this.plugin.settings.clickToEdit)
+                    .onChange(async (value: boolean) => {
+                        this.plugin.settings.clickToEdit = value;
+                        await this.plugin.saveSettings();
                     });
             });
 
