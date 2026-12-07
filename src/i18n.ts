@@ -37,5 +37,8 @@ export async function initI18n(_app: App): Promise<void> {
  * @returns Translated string
  */
 export function t(key: string, options?: Record<string, string | number>): string {
+	if (options === undefined) {
+		return i18next.t(key);
+	}
 	return i18next.t(key, options);
 }

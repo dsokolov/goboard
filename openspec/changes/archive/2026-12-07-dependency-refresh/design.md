@@ -78,9 +78,19 @@ ID правил в `eslint.config.mjs` остаются валидными, но
 
 `test-exclude@8` (который принудительно ставится override'ом) сам требует `glob ^13.0.6`, поэтому override `glob ^13.0.0` избыточен. `test-exclude ^8` остаётся нужным: `babel-plugin-istanbul@8` всё ещё требует `^7`. После удаления — проверить `npm audit` и дерево (`npm ls glob`).
 
+**Дополнительно (обнаружено при apply):** добавлен override `eslint: ^10.16.0`. Бандл `eslint-plugin-obsidianmd` 0.6.0 включает саб-плагины (`@microsoft/eslint-plugin-sdl`, `eslint-plugin-import`, `eslint-plugin-react`) с peer `eslint ^9`, из-за чего npm ставил вложенный `eslint@9.39.4` внутрь `eslint-plugin-obsidianmd`, а его зависимости `@eslint/*` 0.4.x затеняли требуемые плагином 0.7.x (`npm ls --all` показывал `invalid`). Override сводит все копии eslint к корневому 10.16.0; линт выполняется под ESLint 10, вложенного дерева и `invalid` нет.
+
 ### 9. Причина рассинхронизации — прерванная установка, лечится `npm ci`
 
 Lock согласован с `package.json`, значит источник расхождения — незавершённый `npm install` в рабочем дереве, а не ошибка манифеста. Детерминированный `npm ci` — первый шаг и базовая проверка перед апгрейдами.
+
+### 10. Правило `settings-tab/prefer-setting-definitions` отключено
+
+Плагин 0.6.0 добавил правило, требующее декларативный API `getSettingDefinitions()` (Obsidian 1.13.0+). Плагин держит `minAppVersion` 1.8.7: реализация метода нарушила бы `obsidianmd/no-unsupported-api` и потребовала бы повышения `minAppVersion`, что вне scope. Правило не учитывает `minAppVersion` (срабатывает безусловно), поэтому в `eslint.config.mjs` оно отключено с комментарием. Включается вместе с осознанным переходом на 1.13+.
+
+### 11. i18next 27: типовой guard в `t()`
+
+В 27 перегрузки `t()` больше не принимают `undefined` вторым аргументом. `t()` в `src/i18n.ts` получил ветку `options === undefined → i18next.t(key)`; поведение не меняется, `tsc` проходит.
 
 ## Risks / Trade-offs
 

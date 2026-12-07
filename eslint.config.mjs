@@ -48,6 +48,9 @@ export default tseslint.config(
 			"obsidianmd/no-static-styles-assignment": "error",
 			"obsidianmd/settings-tab/no-manual-html-headings": "error",
 			"obsidianmd/settings-tab/no-problematic-settings-headings": "error",
+			// Declarative settings API (getSettingDefinitions) is Obsidian 1.13.0+ only;
+			// the plugin keeps minAppVersion 1.8.7, so the legacy display() tab is intentional.
+			"obsidianmd/settings-tab/prefer-setting-definitions": "off",
 			"obsidianmd/ui/sentence-case": "error",
 			// Security: prevent innerHTML/outerHTML usage
 			"no-restricted-properties": ["error", {
